@@ -51,7 +51,7 @@
         <p class="text-slate-300 leading-relaxed">{{ post.content }}</p>
         <div class="mt-4 pt-4 border-t border-slate-700">
           <span class="text-sm text-slate-500"
-            >📅 Il y a quelques instants</span
+            >📅 {{ formatRelativeTime(post.created_at) }}</span
           >
         </div>
       </article>
@@ -76,6 +76,31 @@ export default {
     error: {
       type: String,
       default: null,
+    },
+  },
+
+  methods: {
+    formatRelativeTime(dateString) {
+      const now = new Date();
+      const past = new Date(dateString);
+      const diffInSeconds = Math.floor((now - past) / 1000);
+
+      const intervals = [
+        { label: "an", seconds: 31536000 },
+        { label: "mois", seconds: 2592000 },
+        { label: "jour", seconds: 86400 },
+        { label: "heure", seconds: 3600 },
+        { label: "minute", seconds: 60 },
+        { label: "seconde", seconds: 1 },
+      ];
+
+      for (const interval of intervals) {
+        const count = Math.floor(diffInSeconds / interval.seconds);
+        if (count >= 1) {
+          return `il y a ${count} ${interval.label}${count > 1 ? "s" : ""}`;
+        }
+      }
+      return "à l'instant";
     },
   },
 };
